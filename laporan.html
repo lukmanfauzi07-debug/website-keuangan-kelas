@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Laporan resmi arus kas masuk dan keluar kelas per bulan, semester, dan tahunan.">
+  <title>Laporan Arus Kas — Kas Kelas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header Navigasi Global (Otomatis tersembunyi saat cetak PDF) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Beranda Kas Kelas">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Kas Kelas XII-A</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="kas-iuran.html" class="nav-link">Buku Kas &amp; Iuran</a>
+        <a href="laporan.html" class="nav-link is-active" aria-current="page">Laporan Arus Kas</a>
+        <a href="bendahara.html" class="nav-link bendahara-only">Panel Bendahara</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="login.html" class="btn btn-secondary siswa-only">Masuk Bendahara</a>
+
+        <span class="badge badge-role bendahara-only">
+          Bendahara: <strong data-nama-pengguna style="margin-left: 4px;"></strong>
+        </span>
+        <a href="bendahara.html" class="btn btn-primary bendahara-only">+ Catat Kas</a>
+        <button type="button" class="btn btn-ghost bendahara-only" data-action="logout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Kop Laporan Khusus Saat Dicetak ke PDF -->
+      <div class="print-only" style="margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #222629;">
+        <strong style="font-size: 16pt; display: block;">LAPORAN ARUS KAS KELAS XII-A</strong>
+        <span style="font-size: 10pt; color: #5c636a;">Dokumen Pertanggungjawaban Transparansi Keuangan Kelas</span>
+      </div>
+
+      <!-- Pesan Error (tersembunyi secara bawaan) -->
+      <div id="laporan-error" class="form-error" role="alert" hidden style="margin-bottom: 24px;"></div>
+
+      <!-- Header Judul & Tombol Ekspor (Aksen 10% di tombol cetak utama) -->
+      <div class="page-header">
+        <div class="page-header-text">
+          <h1>Laporan Arus Kas Kelas</h1>
+          <p>Ringkasan terstruktur seluruh arus kas masuk, arus kas keluar, dan posisi saldo akhir.</p>
+        </div>
+
+        <div class="header-actions no-print">
+          <button type="button" id="btn-ekspor-csv" class="btn btn-secondary">Unduh CSV</button>
+          <button type="button" id="btn-cetak-pdf" class="btn btn-primary">Unduh / Cetak PDF</button>
+        </div>
+      </div>
+
+      <!-- Filter Periode Laporan (Rata Kiri, disembunyikan saat cetak) -->
+      <section class="filter-group no-print" aria-label="Filter Periode Laporan" style="margin-bottom: 28px;">
+        <label for="filter-tipe-periode" class="text-label" style="margin-right: 4px;">Periode:</label>
+        <select id="filter-tipe-periode" class="form-select" style="width: auto;">
+          <option value="bulanan" selected>Bulanan</option>
+          <option value="semester-1">Semester 1 (Jan–Jun)</option>
+          <option value="semester-2">Semester 2 (Jul–Des)</option>
+          <option value="tahunan">Tahunan (Jan–Des)</option>
+        </select>
+
+        <label for="filter-periode-bulan" class="sr-only">Pilih Bulan Laporan</label>
+        <input
+          type="month"
+          id="filter-periode-bulan"
+          class="form-input"
+          style="width: auto;"
+        >
+
+        <label for="filter-periode-tahun" class="sr-only">Pilih Tahun Laporan</label>
+        <select id="filter-periode-tahun" class="form-select" style="width: auto;" hidden>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </section>
+
+      <!-- FOCAL POINT UTAMA: Arus Kas Bersih Periode Aktif (12 Kolom) -->
+      <section class="grid" aria-label="Ringkasan Arus Kas Bersih">
+        <article class="card card-focal col-12">
+          <span id="laporan-periode-label" class="text-label">Arus Kas Bersih</span>
+          <div id="arus-kas-bersih" class="focal-value num">Rp 0</div>
+          <div class="focal-meta">
+            <span>Saldo Awal Periode: <strong id="saldo-awal" class="num">Rp 0</strong></span>
+            <span>Saldo Akhir Periode: <strong id="saldo-akhir" class="num">Rp 0</strong></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Rincian Kategori: Arus Kas Masuk (6 Kolom) & Arus Kas Keluar (6 Kolom) -->
+      <section class="grid section-gap" aria-label="Rincian Arus Kas Masuk dan Keluar">
+        <article class="card col-6">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <h2>Arus Kas Masuk</h2>
+            <span class="badge badge-lunas">Pemasukan</span>
+          </div>
+
+          <ul id="list-kas-masuk" class="cashflow-list">
+            <li class="cashflow-row">
+              <span class="text-meta">Memuat rincian kas masuk...</span>
+              <span class="num text-meta">Rp 0</span>
+            </li>
+          </ul>
+
+          <div class="cashflow-total">
+            <span>Total Kas Masuk</span>
+            <span id="total-kas-masuk" class="num amount-in">Rp 0</span>
+          </div>
+        </article>
+
+        <article class="card col-6">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <h2>Arus Kas Keluar</h2>
+            <span class="badge badge-belum">Pengeluaran</span>
+          </div>
+
+          <ul id="list-kas-keluar" class="cashflow-list">
+            <li class="cashflow-row">
+              <span class="text-meta">Memuat rincian kas keluar...</span>
+              <span class="num text-meta">Rp 0</span>
+            </li>
+          </ul>
+
+          <div class="cashflow-total">
+            <span>Total Kas Keluar</span>
+            <span id="total-kas-keluar" class="num amount-out">Rp 0</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Grafik Perbandingan Arus Kas 6 Bulan Terakhir (12 Kolom) -->
+      <section class="card section-gap" aria-label="Grafik Perbandingan Arus Kas Per Bulan">
+        <div class="card-header" style="margin-bottom: 8px;">
+          <div>
+            <h2>Grafik Perbandingan Arus Kas Per Bulan</h2>
+            <p class="text-meta" style="margin-top: 4px;">Perbandingan enam bulan transaksi terakhir (arahkan kursor ke batang untuk melihat nominal).</p>
+          </div>
+        </div>
+
+        <div id="grafik-arus-kas" class="bar-chart" role="img" aria-label="Grafik batang perbandingan kas masuk dan kas keluar per bulan">
+          <p class="text-meta">Memuat grafik arus kas...</p>
+        </div>
+
+        <div class="chart-legend">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background-color: var(--color-accent);"></span>
+            Arus Kas Masuk
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background-color: var(--color-text-primary); opacity: 0.75;"></span>
+            Arus Kas Keluar
+          </span>
+        </div>
+      </section>
+
+      <!-- Blok Rekapitulasi Akhir & Pengesahan Laporan (12 Kolom) -->
+      <section class="card section-gap" aria-label="Rekapitulasi dan Pengesahan Laporan">
+        <div class="grid">
+          <!-- Kiri (6 Kolom): Rekap Perhitungan Saldo -->
+          <div class="col-6">
+            <h2 style="margin-bottom: 16px;">Rekapitulasi Saldo</h2>
+            <ul class="cashflow-list">
+              <li class="cashflow-row">
+                <span>Saldo Awal Periode</span>
+                <span id="rekap-saldo-awal" class="num">Rp 0</span>
+              </li>
+              <li class="cashflow-row">
+                <span>(+) Total Arus Kas Masuk</span>
+                <span id="rekap-kas-masuk" class="num amount-in">+ Rp 0</span>
+              </li>
+              <li class="cashflow-row">
+                <span>(-) Total Arus Kas Keluar</span>
+                <span id="rekap-kas-keluar" class="num amount-out">- Rp 0</span>
+              </li>
+            </ul>
+            <div class="cashflow-total">
+              <span>(=) Saldo Akhir</span>
+              <span id="rekap-saldo-akhir" class="num">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Kanan (6 Kolom): Pengesahan Pengurus Kelas -->
+          <div class="col-6">
+            <h2 style="margin-bottom: 16px;">Pengesahan Laporan</h2>
+            <p class="text-meta" style="margin-bottom: 20px;">
+              Dicetak pada tanggal: <strong id="tanggal-cetak" style="color: var(--color-text-primary);">-</strong>
+            </p>
+
+            <div class="report-signoff">
+              <div class="signoff-box">
+                <p>Disusun oleh,</p>
+                <p><strong>Bendahara Kelas</strong></p>
+                <span id="nama-bendahara" class="signoff-name">Bendahara Kelas XII-A</span>
+              </div>
+              <div class="signoff-box">
+                <p>Mengetahui,</p>
+                <p><strong>Ketua Kelas / Wali Kelas</strong></p>
+                <span id="nama-ketua-kelas" class="signoff-name">Ketua Kelas XII-A</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Laporan Arus Kas Digital Kelas XII-A — Dihitung otomatis dari Buku Kas.</p>
+      <p>Gunakan tombol <strong>Unduh / Cetak PDF</strong> untuk arsip bulanan wali kelas.</p>
+    </div>
+  </footer>
+
+  <!-- Skrip Halaman Laporan -->
+  <script type="module" src="js/laporan.js"></script>
+</body>
+</html>

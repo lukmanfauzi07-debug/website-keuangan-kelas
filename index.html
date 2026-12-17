@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Dashboard transparansi saldo, pemasukan, pengeluaran, dan iuran kas kelas.">
+  <title>Dashboard — Kas Kelas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header Navigasi Global -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Beranda Kas Kelas">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Kas Kelas XII-A</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link is-active" aria-current="page">Dashboard</a>
+        <a href="kas-iuran.html" class="nav-link">Buku Kas &amp; Iuran</a>
+        <a href="laporan.html" class="nav-link">Laporan Arus Kas</a>
+        <a href="bendahara.html" class="nav-link bendahara-only">Panel Bendahara</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Tampil saat Mode Siswa -->
+        <a href="login.html" class="btn btn-secondary siswa-only">Masuk Bendahara</a>
+
+        <!-- Tampil otomatis saat Mode Bendahara aktif -->
+        <span class="badge badge-role bendahara-only">
+          Bendahara: <strong data-nama-pengguna style="margin-left: 4px;"></strong>
+        </span>
+        <a href="bendahara.html" class="btn btn-primary bendahara-only">+ Catat Kas</a>
+        <button type="button" class="btn btn-ghost bendahara-only" data-action="logout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Pesan Error Koneksi (tersembunyi secara bawaan) -->
+      <div id="dashboard-error" class="form-error" role="alert" hidden style="margin-bottom: 24px;"></div>
+
+      <!-- Tajuk Halaman -->
+      <div class="page-header">
+        <div class="page-header-text">
+          <h1>Ringkasan Kas Kelas</h1>
+          <p>Transparansi kondisi keuangan kelas yang diperbarui langsung oleh bendahara.</p>
+        </div>
+        <div class="header-actions">
+          <a href="laporan.html" class="btn btn-secondary">Lihat Laporan Bulanan</a>
+          <a href="bendahara.html" class="btn btn-primary bendahara-only">+ Catat Transaksi</a>
+        </div>
+      </div>
+
+      <!-- Grid 12 Kolom Utama -->
+      <section class="grid" aria-label="Ringkasan Saldo dan Arus Kas Bulan Ini">
+        <!-- FOCAL POINT UTAMA: Total Saldo Kas (12 Kolom) -->
+        <article class="card card-focal col-12">
+          <span class="text-label">Total Saldo Kas Kelas Saat Ini</span>
+          <div id="dashboard-saldo" class="focal-value num">Rp 0</div>
+          <div class="focal-meta">
+            <span>Diperbarui terakhir: <strong id="dashboard-terakhir-diperbarui">Memuat...</strong></span>
+            <span>Periode berjalan: <strong id="dashboard-periode-aktif">-</strong></span>
+          </div>
+        </article>
+
+        <!-- Ringkasan Bulan Ini: Pemasukan & Pengeluaran (6 + 6 Kolom) -->
+        <article class="card col-6">
+          <span class="text-label">Pemasukan Bulan Ini</span>
+          <div id="dashboard-masuk-bulan" class="stat-value num amount-in">+ Rp 0</div>
+          <p class="text-meta" id="dashboard-jumlah-masuk" style="margin-top: 6px;">0 transaksi masuk</p>
+        </article>
+
+        <article class="card col-6">
+          <span class="text-label">Pengeluaran Bulan Ini</span>
+          <div id="dashboard-keluar-bulan" class="stat-value num amount-out">- Rp 0</div>
+          <p class="text-meta" id="dashboard-jumlah-keluar" style="margin-top: 6px;">0 transaksi keluar</p>
+        </article>
+      </section>
+
+      <!-- Grid Asimetris Bawah: 8 Kolom Transaksi Terbaru + 4 Kolom Ringkasan Iuran -->
+      <section class="grid section-gap" aria-label="Aktivitas Terbaru dan Status Iuran">
+        <!-- 8 Kolom: 5 Transaksi Terbaru -->
+        <article class="card col-8">
+          <div class="card-header">
+            <div>
+              <h2>Transaksi Terbaru</h2>
+              <p class="text-meta" style="margin-top: 4px;">Lima catatan pemasukan dan pengeluaran paling baru.</p>
+            </div>
+            <a href="kas-iuran.html" class="btn btn-secondary btn-sm">Lihat Semua</a>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Keterangan</th>
+                  <th>Kategori</th>
+                  <th class="col-num">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-transaksi-terbaru">
+                <tr>
+                  <td colspan="4" class="text-meta" style="padding: 28px 16px;">Memuat transaksi terbaru...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 4 Kolom: Ringkasan Status Iuran Bulan Ini -->
+        <aside class="card col-4">
+          <div class="card-header" style="margin-bottom: 16px;">
+            <div>
+              <h2>Iuran Bulan Ini</h2>
+              <p id="dashboard-iuran-periode" class="text-meta" style="margin-top: 4px;">Rekap pembayaran kas wajib</p>
+            </div>
+          </div>
+
+          <ul class="cashflow-list">
+            <li class="cashflow-row">
+              <span>Lunas Penuh (M1–M4)</span>
+              <strong id="dashboard-sudah-bayar" class="num amount-in">0 Siswa</strong>
+            </li>
+            <li class="cashflow-row">
+              <span>Belum Lunas</span>
+              <strong id="dashboard-belum-bayar" class="num">0 Siswa</strong>
+            </li>
+            <li class="cashflow-row">
+              <span>Total Siswa Aktif</span>
+              <strong id="dashboard-total-siswa" class="num">0 Siswa</strong>
+            </li>
+          </ul>
+
+          <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px;">
+            <a href="kas-iuran.html#iuran" class="btn btn-secondary btn-full">Cek Daftar Iuran Lengkap</a>
+            <a href="bendahara.html#iuran-massal" class="btn btn-primary btn-full bendahara-only">Kelola Pelunasan Iuran</a>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Buku Kas Digital Kelas XII-A — Transparan &amp; Dapat Dipantau Seluruh Siswa.</p>
+      <p>Konfirmasi kesalahan catat atau bukti transfer: hubungi Bendahara Kelas.</p>
+    </div>
+  </footer>
+
+  <!-- Skrip Halaman Dashboard -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

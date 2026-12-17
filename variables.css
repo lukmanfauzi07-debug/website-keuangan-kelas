@@ -1,0 +1,101 @@
+/* ==========================================================================
+   VARIABLES.CSS — Design System Website Keuangan Kelas
+   Prinsip: 60-30-10 Color Rule | Rasio Tipografi 200%-150%-100% | 12-Col Grid
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. ATURAN WARNA 60 - 30 - 10
+     ------------------------------------------------------------------------ */
+
+  /* 60% — Dominan: Ruang bernapas & permukaan bersih */
+  --color-bg-page: #f8f8f5;        /* Putih hangat (latar halaman utama) */
+  --color-bg-surface: #ffffff;     /* Putih bersih (permukaan kartu & tabel) */
+  --color-bg-subtle: #f1f1ec;      /* Variasi halus untuk baris hover / header tabel */
+
+  /* 30% — Sekunder: Tipografi utama, struktur grid, & kontras netral */
+  --color-text-primary: #222629;   /* Gelap arang (Charcoal) untuk teks & angka utama */
+  --color-text-secondary: #5c636a; /* Abu-abu sedang untuk keterangan & label */
+  --color-text-muted: #8a9199;     /* Abu-abu lembut untuk metadata & placeholder */
+  --color-border: #e5e7eb;         /* Garis tepi kartu & tabel */
+  --color-border-strong: #cbd2d9;  /* Garis input & pemisah total laporan */
+
+  /* 10% — Aksen: Khusus titik aksi utama (CTA), tab aktif, & penanda positif */
+  --color-accent: #1b5e3a;         /* Hijau tua utama */
+  --color-accent-hover: #14492c;   /* Hijau tua saat hover */
+  --color-accent-soft: #e9f3ed;    /* Latar lembut untuk lencana "Lunas" & status aktif */
+
+  /* Fungsional minimal (hanya untuk pesan validasi error form) */
+  --color-error-text: #9b1c1c;
+  --color-error-bg: #fdf2f2;
+  --color-error-border: #f8b4b4;
+
+  /* ------------------------------------------------------------------------
+     2. HIERARKI TIPOGRAFI KONTRAS (200% - 150% - 100%)
+     ------------------------------------------------------------------------ */
+  --font-family-base: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --font-size-base: 1rem;          /* 100% — 16px (Teks isi, tabel, input) */
+  --font-size-h1: 2rem;            /* 200% — 32px (Focal point saldo & judul halaman) */
+  --font-size-h1-hero: 2.25rem;    /* 225% — 36px (Khusus nominal saldo utama di desktop) */
+  --font-size-h2: 1.5rem;          /* 150% — 24px (Subjudul seksi & angka kartu sekunder) */
+  --font-size-h3: 1.125rem;        /* 112.5% — 18px (Judul kartu/tabel) */
+  --font-size-meta: 0.875rem;      /* 87.5% — 14px (Label, tanggal, kepala tabel, badge) */
+  --font-size-xs: 0.8125rem;       /* ~81% — 13px (Catatan kaki & metadata kecil) */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.2;
+  --line-height-base: 1.6;
+
+  /* ------------------------------------------------------------------------
+     3. SISTEM GRID, GUTTER, & MARGIN TEPI
+     ------------------------------------------------------------------------ */
+  --container-max: 1200px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;             /* Jarak antar kolom desktop */
+  --page-margin-x: 48px;           /* Margin tepi luar lega di desktop */
+
+  /* ------------------------------------------------------------------------
+     4. WHITE SPACE & KEDEKATAN (PROXIMITY)
+     ------------------------------------------------------------------------ */
+  /* Kedekatan: elemen yang saling berkaitan (label + input, label + angka) */
+  --space-tight-xs: 4px;
+  --space-tight: 8px;
+  --space-related: 12px;
+  --space-group: 16px;
+
+  /* Ruang kosong dalam kartu & antarkelompok topik berbeda */
+  --space-card-pad: 28px;
+  --space-block: 32px;
+  --space-section: 48px;
+
+  /* ------------------------------------------------------------------------
+     5. BENTUK & ELEVASI HALUS
+     ------------------------------------------------------------------------ */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-subtle: 0 1px 2px rgba(34, 38, 41, 0.04);
+  --shadow-card: 0 4px 16px rgba(34, 38, 41, 0.05);
+  --transition-fast: 160ms ease;
+}
+
+/* Adaptasi Token untuk Layar Mobile (4 Kolom, Gutter 16px, Margin 20px) */
+@media (max-width: 768px) {
+  :root {
+    --grid-columns: 4;
+    --grid-gutter: 16px;
+    --page-margin-x: 20px;
+    --space-card-pad: 20px;
+    --space-section: 32px;
+    --font-size-h1: 1.75rem;       /* 28px di layar kecil agar tidak terpotong */
+    --font-size-h1-hero: 2rem;     /* 32px untuk saldo utama mobile */
+    --font-size-h2: 1.25rem;       /* 20px */
+  }
+}

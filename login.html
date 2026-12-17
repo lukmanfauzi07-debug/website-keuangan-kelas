@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Halaman masuk khusus bendahara kelas untuk mengelola pencatatan kas dan iuran siswa.">
+  <title>Masuk Bendahara — Kas Kelas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="login-page">
+    <div class="container">
+      <div class="grid">
+        <!-- Kolom 5 sampai 8 pada Desktop 12 Kolom (Penuh di Mobile 4 Kolom) -->
+        <div class="col-login-center">
+          <!-- Tautan Kembali Sejajar Tepi Kiri Kartu -->
+          <a href="index.html" class="login-back">
+            &larr; Kembali ke Dashboard Kas
+          </a>
+
+          <!-- FOCAL POINT TUNGGAL: Kartu Formulir Login -->
+          <section class="card login-card" aria-labelledby="judul-login">
+            <div style="margin-bottom: 24px;">
+              <div class="brand-logo" style="margin-bottom: 16px;">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <span>Kas Kelas XII-A</span>
+              </div>
+              <h1 id="judul-login">Masuk Bendahara</h1>
+              <p class="text-meta" style="margin-top: 6px; font-size: var(--font-size-meta);">
+                Gunakan akun bendahara terdaftar untuk mencatat transaksi dan menandai lunas iuran.
+              </p>
+            </div>
+
+            <!-- Kotak Pesan Error Login -->
+            <div id="login-error" class="form-error" role="alert" hidden style="margin-bottom: 20px;"></div>
+
+            <form id="login-form" class="form-stack" novalidate>
+              <div class="form-field">
+                <label for="email" class="form-label">Email Bendahara</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form-input"
+                  placeholder="bendahara.xiia@sekolah.id"
+                  autocomplete="email"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <label for="password" class="form-label">Kata Sandi</label>
+                  <button
+                    type="button"
+                    id="toggle-password"
+                    class="btn btn-ghost btn-sm"
+                    style="padding: 2px 6px; font-weight: 500;"
+                    aria-controls="password"
+                    aria-pressed="false"
+                  >
+                    Tampilkan
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-input"
+                  placeholder="Masukkan kata sandi"
+                  autocomplete="current-password"
+                  required
+                >
+              </div>
+
+              <div style="padding-top: 8px;">
+                <button type="submit" id="btn-submit-login" class="btn btn-primary btn-full">
+                  Masuk sebagai Bendahara
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Catatan Keamanan & Peran -->
+          <p class="login-note">
+            Khusus bendahara &amp; pengurus berwenang. Siswa tidak perlu login untuk melihat saldo, buku kas, status iuran, maupun laporan arus kas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Skrip Login Bendahara Terhubung ke js/auth.js -->
+  <script type="module">
+    import { loginBendahara, getProfilAktif } from "./js/auth.js";
+
+    const form = document.getElementById("login-form");
+    const errorBox = document.getElementById("login-error");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("toggle-password");
+    const submitBtn = document.getElementById("btn-submit-login");
+
+    // Jika bendahara sudah login sebelumnya, langsung arahkan ke tujuan
+    (async () => {
+      const profil = await getProfilAktif();
+      if (profil?.peran === "bendahara") {
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get("redirect") || "index.html";
+        window.location.replace(redirect);
+      }
+    })();
+
+    // Tombol Tampilkan / Sembunyikan Kata Sandi
+    toggleBtn.addEventListener("click", () => {
+      const sedangTersembunyi = passwordInput.type === "password";
+      passwordInput.type = sedangTersembunyi ? "text" : "password";
+      toggleBtn.textContent = sedangTersembunyi ? "Sembunyikan" : "Tampilkan";
+      toggleBtn.setAttribute("aria-pressed", String(sedangTersembunyi));
+    });
+
+    // Proses Submit Login
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.hidden = true;
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        errorBox.textContent = "Harap isi email dan kata sandi terlebih dahulu.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memverifikasi...";
+
+      try {
+        await loginBendahara(email, password);
+        const params = new URLSearchParams(window.location.search);
+        // Cegah open-redirect: hanya izinkan halaman internal .html di folder yang sama
+        const target = params.get("redirect");
+        const halamanAman = ["index.html", "kas-iuran.html", "laporan.html", "bendahara.html"];
+        const tujuan = halamanAman.includes(target) ? target : "index.html";
+        window.location.replace(tujuan);
+      } catch (err) {
+        errorBox.textContent = err.message || "Gagal masuk. Periksa kembali akun Anda.";
+        errorBox.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Masuk sebagai Bendahara";
+      }
+    });
+  </script>
+</body>
+</html>

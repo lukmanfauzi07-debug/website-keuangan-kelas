@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Riwayat transaksi pemasukan pengeluaran kas kelas dan status pembayaran iuran siswa.">
+  <title>Buku Kas &amp; Iuran — Kas Kelas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header Navigasi Global -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Beranda Kas Kelas">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Kas Kelas XII-A</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="kas-iuran.html" class="nav-link is-active" aria-current="page">Buku Kas &amp; Iuran</a>
+        <a href="laporan.html" class="nav-link">Laporan Arus Kas</a>
+        <a href="bendahara.html" class="nav-link bendahara-only">Panel Bendahara</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="login.html" class="btn btn-secondary siswa-only">Masuk Bendahara</a>
+
+        <span class="badge badge-role bendahara-only">
+          Bendahara: <strong data-nama-pengguna style="margin-left: 4px;"></strong>
+        </span>
+        <a href="bendahara.html" class="btn btn-primary bendahara-only">+ Catat Kas</a>
+        <button type="button" class="btn btn-ghost bendahara-only" data-action="logout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Tajuk Halaman -->
+      <div class="page-header">
+        <div class="page-header-text">
+          <h1>Buku Kas &amp; Iuran</h1>
+          <p>Pantau seluruh riwayat transaksi harian dan status pembayaran iuran siswa dalam satu tempat.</p>
+        </div>
+        <div class="header-actions">
+          <a href="bendahara.html" class="btn btn-primary bendahara-only">+ Catat Kas / Iuran</a>
+        </div>
+      </div>
+
+      <!-- 3 Kartu Ringkasan Mini (4 + 4 + 4 Kolom) -->
+      <section class="grid" aria-label="Ringkasan Cepat Kas dan Iuran">
+        <article class="card col-4">
+          <span class="text-label">Total Saldo Keseluruhan</span>
+          <div id="ringkasan-saldo" class="stat-value num">Rp 0</div>
+        </article>
+
+        <article class="card col-4">
+          <span class="text-label">Iuran Terkumpul Bulan Ini</span>
+          <div id="ringkasan-iuran-bulan" class="stat-value num amount-in">Rp 0</div>
+        </article>
+
+        <article class="card col-4">
+          <span class="text-label">Siswa Belum Lunas Penuh</span>
+          <div id="ringkasan-belum-lunas" class="stat-value num">0 Siswa</div>
+        </article>
+      </section>
+
+      <!-- FOCAL POINT UTAMA: Area Tab Switcher + Filter + Tabel Data (12 Kolom) -->
+      <section class="card section-gap" aria-label="Data Buku Kas dan Status Iuran">
+        <!-- Baris Kendali (Proximity rapat tepat di atas tabel) -->
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="Pilih tampilan data">
+            <button
+              type="button"
+              class="tab-btn is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-transaksi"
+              data-tab="transaksi"
+            >
+              Riwayat Transaksi
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-iuran"
+              data-tab="iuran"
+            >
+              Status Iuran Siswa
+            </button>
+          </div>
+
+          <!-- Filter Periode, Pencarian, dan Status -->
+          <div class="filter-group">
+            <label for="filter-bulan" class="sr-only">Pilih Bulan</label>
+            <input
+              type="month"
+              id="filter-bulan"
+              class="form-input"
+              aria-label="Filter bulan"
+              style="width: auto;"
+            >
+
+            <label for="filter-jenis" class="sr-only">Filter Jenis Transaksi</label>
+            <select
+              id="filter-jenis"
+              class="form-select"
+              aria-label="Filter jenis transaksi"
+              style="width: auto;"
+            >
+              <option value="semua">Semua Jenis</option>
+              <option value="masuk">Kas Masuk</option>
+              <option value="keluar">Kas Keluar</option>
+            </select>
+
+            <label for="filter-status-iuran" class="sr-only">Filter Status Iuran</label>
+            <select
+              id="filter-status-iuran"
+              class="form-select"
+              aria-label="Filter status iuran"
+              style="width: auto;"
+              hidden
+            >
+              <option value="semua">Semua Status</option>
+              <option value="lunas">Sudah Lunas</option>
+              <option value="belum">Belum Lunas</option>
+            </select>
+
+            <label for="filter-cari" class="sr-only">Cari data</label>
+            <input
+              type="search"
+              id="filter-cari"
+              class="form-input"
+              placeholder="Cari nama atau keterangan..."
+              aria-label="Cari transaksi atau nama siswa"
+              style="min-width: 220px; width: auto;"
+            >
+          </div>
+        </div>
+
+        <!-- TAB 1: Riwayat Transaksi (Buku Kas) -->
+        <div id="panel-transaksi" role="tabpanel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Keterangan</th>
+                  <th>Kategori</th>
+                  <th>Jenis</th>
+                  <th class="col-num">Nominal</th>
+                  <th class="col-num bendahara-only">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-transaksi">
+                <tr>
+                  <td colspan="6" class="text-meta" style="padding: 28px 16px;">Memuat riwayat transaksi...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Status Iuran Siswa -->
+        <div id="panel-iuran" role="tabpanel" hidden>
+          <!-- Petunjuk Singkat Khusus Mode Bendahara -->
+          <p class="text-meta bendahara-only-block" style="margin-bottom: 14px; display: none;">
+            Tips Bendahara: Klik langsung tombol <strong>M1–M4</strong> pada baris siswa untuk menandai lunas atau membatalkan pelunasan (otomatis tersinkron ke Buku Kas).
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 68px;">Absen</th>
+                  <th>Nama Siswa</th>
+                  <th>Minggu (M1–M4)</th>
+                  <th class="col-num">Total Terbayar</th>
+                  <th>Status Bulan</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-iuran">
+                <tr>
+                  <td colspan="5" class="text-meta" style="padding: 28px 16px;">Memuat daftar iuran siswa...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ringkasan Bawah Tabel -->
+        <div
+          style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;"
+        >
+          <p id="info-baris-tabel" class="text-meta">Memuat ringkasan data...</p>
+          <div style="display: inline-flex; align-items: center; gap: 14px;" class="text-meta">
+            <span><span class="week-pill is-paid" style="margin-right: 4px;">M1</span> Lunas</span>
+            <span><span class="week-pill" style="margin-right: 4px;">M2</span> Belum Lunas</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Buku Kas Digital Kelas XII-A — Pelunasan iuran tercatat otomatis di Buku Kas.</p>
+      <p>Butuh rekap resmi untuk wali kelas? <a href="laporan.html" style="text-decoration: underline;">Buka Laporan Arus Kas</a>.</p>
+    </div>
+  </footer>
+
+  <!-- Skrip Halaman Buku Kas & Iuran -->
+  <script type="module" src="js/kas-iuran.js"></script>
+</body>
+</html>

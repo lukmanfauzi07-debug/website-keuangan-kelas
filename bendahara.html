@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Panel khusus bendahara untuk mencatat pemasukan, pengeluaran, bukti nota, dan kelola daftar siswa.">
+  <title>Panel Bendahara — Kas Kelas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header Navigasi Global -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Beranda Kas Kelas">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Kas Kelas XII-A</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="kas-iuran.html" class="nav-link">Buku Kas &amp; Iuran</a>
+        <a href="laporan.html" class="nav-link">Laporan Arus Kas</a>
+        <a href="bendahara.html" class="nav-link is-active bendahara-only" aria-current="page">Panel Bendahara</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="badge badge-role bendahara-only">
+          Bendahara: <strong data-nama-pengguna style="margin-left: 4px;"></strong>
+        </span>
+        <button type="button" class="btn btn-secondary bendahara-only" data-action="logout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama (Disembunyikan sebentar sampai Route Guard selesai memverifikasi sesi) -->
+  <main class="main-content" id="panel-bendahara-root">
+    <div class="container">
+      <!-- Tajuk Halaman -->
+      <div class="page-header">
+        <div class="page-header-text">
+          <h1>Panel Bendahara</h1>
+          <p>Catat pemasukan atau pengeluaran baru, unggah bukti nota, serta kelola data siswa dan iuran mingguan.</p>
+        </div>
+        <div class="header-actions">
+          <a href="kas-iuran.html" class="btn btn-secondary">Lihat Buku Kas &amp; Iuran</a>
+        </div>
+      </div>
+
+      <!-- Grid Utama: 8 Kolom Form Transaksi (Focal Point) + 4 Kolom Kelola Siswa -->
+      <section class="grid" aria-label="Formulir Pencatatan Keuangan">
+        <!-- FOCAL POINT: Form Catat Transaksi Baru (8 Kolom) -->
+        <article class="card col-8">
+          <div class="card-header">
+            <div>
+              <h2>Catat Transaksi Baru</h2>
+              <p class="text-meta" style="margin-top: 4px;">Semua catatan langsung memperbarui Dashboard dan Laporan Arus Kas.</p>
+            </div>
+          </div>
+
+          <!-- Notifikasi Status Form Transaksi -->
+          <div id="transaksi-feedback" role="status" aria-live="polite" hidden style="margin-bottom: 20px;"></div>
+
+          <form id="form-transaksi" class="form-stack" novalidate>
+            <div class="grid">
+              <div class="form-field col-6">
+                <label for="trx-jenis" class="form-label">Jenis Transaksi</label>
+                <select id="trx-jenis" name="jenis" class="form-select" required>
+                  <option value="masuk">Arus Kas Masuk (Pemasukan)</option>
+                  <option value="keluar">Arus Kas Keluar (Pengeluaran)</option>
+                </select>
+              </div>
+
+              <div class="form-field col-6">
+                <label for="trx-tanggal" class="form-label">Tanggal Transaksi</label>
+                <input type="date" id="trx-tanggal" name="tanggal" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="form-field col-6">
+                <label for="trx-kategori" class="form-label">Kategori</label>
+                <select id="trx-kategori" name="kategori" class="form-select" required>
+                  <optgroup label="Arus Kas Masuk">
+                    <option value="Iuran Kas Wajib">Iuran Kas Wajib</option>
+                    <option value="Sumbangan / Donasi">Sumbangan / Donasi</option>
+                    <option value="Sisa Dana Acara">Sisa Dana Acara</option>
+                    <option value="Denda / Lain-lain">Denda / Lain-lain</option>
+                  </optgroup>
+                  <optgroup label="Arus Kas Keluar">
+                    <option value="Kebersihan Kelas">Kebersihan Kelas</option>
+                    <option value="Fotokopi & Materi">Fotokopi &amp; Materi</option>
+                    <option value="Perlengkapan Kelas">Perlengkapan Kelas</option>
+                    <option value="Dana Sosial / Jenguk">Dana Sosial / Jenguk</option>
+                    <option value="Kegiatan Kelas">Kegiatan Kelas</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div class="form-field col-6">
+                <label for="trx-nominal" class="form-label">Nominal (Rupiah)</label>
+                <input
+                  type="number"
+                  id="trx-nominal"
+                  name="nominal"
+                  class="form-input num"
+                  placeholder="Contoh: 25000"
+                  min="100"
+                  step="100"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="trx-keterangan" class="form-label">Keterangan Transaksi</label>
+              <textarea
+                id="trx-keterangan"
+                name="keterangan"
+                class="form-textarea"
+                rows="3"
+                placeholder="Contoh: Beli 2 sapu ijuk dan pengki untuk piket kelas"
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="trx-nota" class="form-label">Bukti Nota / Struk (Opsional)</label>
+              <input
+                type="file"
+                id="trx-nota"
+                name="bukti_nota"
+                class="form-input"
+                accept="image/jpeg,image/png,image/webp"
+              >
+              <span class="text-meta">Format JPG, PNG, atau WebP (maksimal 2 MB). Tersimpan di Supabase Storage.</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; padding-top: 8px;">
+              <button type="submit" id="btn-simpan-transaksi" class="btn btn-primary">Simpan Transaksi</button>
+              <button type="reset" class="btn btn-secondary">Reset Formulir</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Sisi Kanan (4 Kolom): Tambah Siswa Baru ke Master Kelas -->
+        <aside class="card col-4">
+          <div class="card-header" style="margin-bottom: 16px;">
+            <div>
+              <h2>Tambah Siswa</h2>
+              <p class="text-meta" style="margin-top: 4px;">Daftarkan anggota kelas agar muncul di tab Status Iuran.</p>
+            </div>
+          </div>
+
+          <div id="siswa-feedback" role="status" aria-live="polite" hidden style="margin-bottom: 16px;"></div>
+
+          <form id="form-tambah-siswa" class="form-stack" novalidate>
+            <div class="form-field">
+              <label for="siswa-absen" class="form-label">Nomor Absen</label>
+              <input
+                type="number"
+                id="siswa-absen"
+                name="nomor_absen"
+                class="form-input num"
+                placeholder="Contoh: 15"
+                min="1"
+                max="99"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="siswa-nama" class="form-label">Nama Lengkap Siswa</label>
+              <input
+                type="text"
+                id="siswa-nama"
+                name="nama_lengkap"
+                class="form-input"
+                placeholder="Contoh: Raka Pratama"
+                maxlength="100"
+                required
+              >
+            </div>
+
+            <button type="submit" id="btn-simpan-siswa" class="btn btn-secondary btn-full">
+              Tambahkan ke Daftar Kelas
+            </button>
+          </form>
+
+          <hr style="border: none; border-top: 1px solid var(--color-border); margin-block: 24px;">
+
+          <div>
+            <h3 style="margin-bottom: 8px;">Ringkasan Cepat</h3>
+            <p class="text-meta">
+              Total siswa aktif terdaftar: <strong id="panel-total-siswa" style="color: var(--color-text-primary);">0</strong> siswa.
+            </p>
+            <p class="text-meta" style="margin-top: 8px;">
+              Perlu menonaktifkan siswa pindah atau mengedit data massal? Kelola lewat tab Iuran atau Supabase Table Editor.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Seksi Bawah (12 Kolom): Pelunasan Iuran Mingguan Massal -->
+      <section id="iuran-massal" class="card section-gap" aria-label="Pelunasan Iuran Mingguan Massal">
+        <div class="card-header">
+          <div>
+            <h2>Catat Iuran Mingguan Massal</h2>
+            <p class="text-meta" style="margin-top: 4px;">Centang siswa yang membayar hari ini, lalu simpan sekaligus. Setiap centangan otomatis dicatat ke Buku Kas.</p>
+          </div>
+        </div>
+
+        <div id="massal-feedback" role="status" aria-live="polite" hidden style="margin-bottom: 16px;"></div>
+
+        <div class="filter-group" style="margin-bottom: 20px;">
+          <div class="form-field" style="min-width: 170px;">
+            <label for="massal-bulan" class="form-label">Bulan</label>
+            <input type="month" id="massal-bulan" class="form-input">
+          </div>
+
+          <div class="form-field" style="min-width: 140px;">
+            <label for="massal-minggu" class="form-label">Minggu Ke</label>
+            <select id="massal-minggu" class="form-select">
+              <option value="1">Minggu 1 (M1)</option>
+              <option value="2">Minggu 2 (M2)</option>
+              <option value="3">Minggu 3 (M3)</option>
+              <option value="4">Minggu 4 (M4)</option>
+            </select>
+          </div>
+
+          <div class="form-field" style="min-width: 160px;">
+            <label for="massal-nominal" class="form-label">Nominal per Siswa (Rp)</label>
+            <input type="number" id="massal-nominal" class="form-input num" value="5000" min="500" step="500">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 56px;">
+                  <input type="checkbox" id="pilih-semua-iuran" aria-label="Pilih semua siswa belum lunas">
+                </th>
+                <th style="width: 72px;">Absen</th>
+                <th>Nama Siswa</th>
+                <th>Status Minggu Terpilih</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-iuran-massal">
+              <tr>
+                <td colspan="4" class="text-meta" style="padding: 28px 16px;">Memuat daftar siswa...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <p id="massal-ringkasan-pilihan" class="text-meta">0 siswa dipilih untuk dilunasi.</p>
+          <button type="button" id="btn-simpan-massal" class="btn btn-primary" disabled>
+            Tandai Lunas Siswa Terpilih
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Panel Bendahara Kelas XII-A — Sesi otomatis keluar setelah 2 jam tidak aktif.</p>
+      <p>Setiap transaksi menyimpan jejak pencatat untuk audit kelas.</p>
+    </div>
+  </footer>
+
+  <!-- Skrip Panel Bendahara (di dalamnya memanggil initAuth({ wajibBendahara: true })) -->
+  <script type="module" src="js/bendahara.js"></script>
+</body>
+</html>
